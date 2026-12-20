@@ -84,7 +84,7 @@ def work(rec: dict, sub_slugs: set[str]) -> dict:
 
 def subcollections(get=_get) -> tuple[str, list[dict]]:
     lib = get(API + LIBRARY)
-    page = get(API + lib["id"] + "/subcommunities?size=200&sort=title")
+    page = get(API + lib["id"] + "/subcommunities?size=100")
     out = []
     for c in (page.get("hits") or {}).get("hits") or []:
         md = c.get("metadata") or {}
