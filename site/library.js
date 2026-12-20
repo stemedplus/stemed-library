@@ -29,6 +29,7 @@
     $('new').setAttribute('aria-pressed', newOnly ? 'true' : 'false');
     if (push) {
       var p = new URLSearchParams();
+      if (new URLSearchParams(location.search).get('embed') === '1') p.set('embed', '1');
       if ($('q').value.trim()) p.set('q', $('q').value.trim());
       if (col) p.set('col', col); if (kind) p.set('kind', kind); if (year) p.set('year', year);
       if (free) p.set('free', '1'); if (newOnly) p.set('new', '1'); if (by !== 'added') p.set('sort', by);
