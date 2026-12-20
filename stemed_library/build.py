@@ -63,10 +63,12 @@ def featured(data: dict, config: dict | None = None) -> list[dict]:
     config = config if config is not None else json.loads(FEATURED.read_text())
     by_slug = {c["slug"]: c for c in data["collections"]}
     n = int(config.get("how_many") or 3)
+    never = set(config.get("never") or [])
+    by_slug = {s: c for s, c in by_slug.items() if s not in never and c.get("open", True)}
     named = [by_slug[s] for s in config.get("featured") or [] if s in by_slug]
     if named:
         return named[:n]
-    ranked = sorted((c for c in data["collections"] if c.get("count")), key=lambda c: (-c["count"], c["title"].lower()))
+    ranked = sorted((c for c in by_slug.values() if c.get("count")), key=lambda c: (-c["count"], c["title"].lower()))
     return ranked[:n]
 
 

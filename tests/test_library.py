@@ -120,7 +120,16 @@ class Showcase(unittest.TestCase):
         self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": ["stemedplus-data", "nope"]})],
                          ["stemedplus-data"])
         many = {"featured": ["stemedplus-data", "humetainstrumentlibrary", "cisgsnewsletters", "stemedplus-data"], "how_many": 3}
-        self.assertEqual(len(build.featured(DATA, many)), 3)  # one row
+        self.assertEqual([c["slug"] for c in build.featured(DATA, many)], ["stemedplus-data", "humetainstrumentlibrary"])
+
+    def test_never_featured(self):
+        data = json.loads(json.dumps(DATA))
+        for c in data["collections"]:
+            c["count"], c["open"] = 9, True
+        cfg = {"featured": [], "how_many": 3, "never": ["cisgsnewsletters"]}
+        self.assertNotIn("cisgsnewsletters", [c["slug"] for c in build.featured(data, cfg)])
+        self.assertNotIn("cisgsnewsletters", [c["slug"] for c in build.featured(data, dict(cfg, featured=["cisgsnewsletters"]))])
+        self.assertNotIn("cisgsnewsletters", [c["slug"] for c in build.featured(DATA, {"featured": ["cisgsnewsletters"]})])  # closed
 
     def test_card(self):
         c = dict(next(x for x in DATA["collections"] if x["slug"] == "humetainstrumentlibrary"), logo="humetainstrumentlibrary.png")
