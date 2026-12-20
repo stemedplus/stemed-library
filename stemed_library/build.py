@@ -65,7 +65,7 @@ def featured(data: dict, config: dict | None = None) -> list[dict]:
     n = int(config.get("how_many") or 3)
     never = set(config.get("never") or [])
     by_slug = {s: c for s, c in by_slug.items() if s not in never and c.get("open", True)}
-    named = [by_slug[s] for s in config.get("featured") or [] if s in by_slug]
+    named = [by_slug[s] for s in dict.fromkeys(config.get("featured") or []) if s in by_slug]
     if named:
         return named[:n]
     ranked = sorted((c for c in by_slug.values() if c.get("count")), key=lambda c: (-c["count"], c["title"].lower()))
