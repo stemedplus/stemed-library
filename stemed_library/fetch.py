@@ -1,7 +1,8 @@
 """Read the STEMEd+ Library's works and subcollections from Knowledge Commons Works' public API.
 
-* Works: GET /api/communities/<library id>/records, 100 per page, newest first. Every work in a subcollection is
-  also in the Library, and each work lists the collections it belongs to, so one list covers everything.
+* Works: GET /api/communities/<id>/records, 100 per page, newest first, for the Library and for each of its
+  subcollections. Works deposited in a subcollection before the Library and its subcollections were linked aren't
+  in the Library's own list, so every subcollection is read too; a work in several lists appears once.
 * Subcollections: GET /api/communities/<library id>/subcommunities.
 
 Only public metadata is read, the same way KC Works' own collection pages show it. Each work is cut down to what
@@ -99,11 +100,16 @@ def subcollections(get=_get) -> tuple[str, list[dict]]:
 def fetch(get=_get) -> dict:
     lib_id, subs = subcollections(get)
     slugs = {s["slug"] for s in subs}
-    works, url, pages = [], f"{API}{lib_id}/records?size=100&sort=newest&page=1", 0
-    while url and pages < MAX_PAGES:
-        page = get(url)
-        works += [work(r, slugs) for r in (page.get("hits") or {}).get("hits") or []]
-        url, pages = (page.get("links") or {}).get("next"), pages + 1
+    seen: dict[str, dict] = {}
+    for cid in [lib_id] + [s["id"] for s in subs]:
+        url, pages = f"{API}{cid}/records?size=100&sort=newest&page=1", 0
+        while url and pages < MAX_PAGES:
+            page = get(url)
+            for r in (page.get("hits") or {}).get("hits") or []:
+                if r.get("id") and r["id"] not in seen:
+                    seen[r["id"]] = work(r, slugs)
+            url, pages = (page.get("links") or {}).get("next"), pages + 1
+    works = sorted(seen.values(), key=lambda w: w["added"], reverse=True)
     if not works:
         raise ValueError("KC Works returned no works")
     counts = {s["slug"]: 0 for s in subs}

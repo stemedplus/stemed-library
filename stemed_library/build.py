@@ -46,7 +46,8 @@ def card(w: dict, titles: dict, base: str) -> str:
             f'data-cols="{e(" ".join(w["collections"]))}" data-file="{1 if w["file"] else 0}" '
             f'data-added="{e(w["added"])}" data-date="{e(w["date"])}" data-title="{e(w["title"].lower())}" '
             f'data-text="{e(words)}">'
-            f'<h3><a href="{e(w["url"])}">{e(w["title"])}</a></h3>'
+            f'<h3><a href="{e(w["url"])}" target="_blank" rel="noopener">{e(w["title"])}'
+            f'<span class="ext" aria-label="(opens in a new tab)"> ↗</span></a></h3>'
             f'<p class="by">{e(authors(w["creators"]))}</p>'
             f'<p class="meta">{e(meta)} {access}</p>'
             + (f'<p class="desc">{e(w["description"])}</p>' if w["description"] else "")
