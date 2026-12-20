@@ -1,5 +1,5 @@
 {
-  "note": "Subcollections shown as cards at the top of the STEMEd+ Library page, in this order. Use their slugs (the last part of their address, for example humetainstrumentlibrary). Leave the list empty to show the six with the most works.",
+  "note": "Subcollections shown as one row of cards at the top of the STEMEd+ Library page, in this order (the first three are used). Use their slugs (the last part of their address, for example humetainstrumentlibrary). Leave the list empty to show the three with the most works.",
   "featured": [],
-  "how_many": 6
+  "how_many": 3
 }

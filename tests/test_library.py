@@ -115,10 +115,12 @@ class Build(unittest.TestCase):
 
 class Showcase(unittest.TestCase):
     def test_most_works_first_unless_named(self):
-        self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": [], "how_many": 6})],
+        self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": [], "how_many": 3})],
                          ["humetainstrumentlibrary", "stemedplus-data"])  # empty CISGS left out
         self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": ["stemedplus-data", "nope"]})],
                          ["stemedplus-data"])
+        many = {"featured": ["stemedplus-data", "humetainstrumentlibrary", "cisgsnewsletters", "stemedplus-data"], "how_many": 3}
+        self.assertEqual(len(build.featured(DATA, many)), 3)  # one row
 
     def test_card(self):
         c = dict(next(x for x in DATA["collections"] if x["slug"] == "humetainstrumentlibrary"), logo="humetainstrumentlibrary.png")
@@ -152,6 +154,7 @@ class Showcase(unittest.TestCase):
             page = (Path(d) / "s" / "index.html").read_text()
         self.assertIn("Featured collections", page)
         self.assertEqual(page.count('<article class="show">'), 2)
+        self.assertIn('<a href="#collections">View all 3 collections →</a>', page)
 
 
 if __name__ == "__main__":

@@ -62,11 +62,12 @@ def featured(data: dict, config: dict | None = None) -> list[dict]:
     """The subcollections to show as cards: the ones named in featured.json, in order, else those with the most works."""
     config = config if config is not None else json.loads(FEATURED.read_text())
     by_slug = {c["slug"]: c for c in data["collections"]}
+    n = int(config.get("how_many") or 3)
     named = [by_slug[s] for s in config.get("featured") or [] if s in by_slug]
     if named:
-        return named
+        return named[:n]
     ranked = sorted((c for c in data["collections"] if c.get("count")), key=lambda c: (-c["count"], c["title"].lower()))
-    return ranked[: int(config.get("how_many") or 6)]
+    return ranked[:n]
 
 
 def initials(title: str) -> str:
@@ -102,6 +103,7 @@ def index_page(template: str, data: dict) -> str:
     years = sorted({w["year"] for w in works if w["year"]}, reverse=True)
     year_opts = "".join(f'<option value="{e(y)}">{e(y)} or later</option>' for y in years)
     show = "".join(showcase_card(c, data, "") for c in featured(data))
+    show += (f'<p class="all-link"><a href="#collections">View all {len(cols)} collections →</a></p>' if show else "")
     return (template.replace("<!--COUNT-->", str(len(works))).replace("<!--SHOWCASE-->", show)
             .replace("<!--TILES-->", tiles).replace("<!--COLLECTION_OPTIONS-->", col_opts)
             .replace("<!--KIND_OPTIONS-->", kind_opts).replace("<!--YEAR_OPTIONS-->", year_opts)
