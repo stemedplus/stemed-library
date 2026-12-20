@@ -30,6 +30,7 @@ input[type=search], select { width:100%; box-sizing:border-box; margin-top:4px; 
 .work h3 { margin:0; font-size:1.05rem; line-height:1.35; }
 .work h3 a { color:var(--green); text-decoration:none; }
 .work h3 a:hover { text-decoration:underline; }
+.ext { font-size:.8em; color:var(--muted); }
 .by { margin:2px 0 0; }
 .meta { margin:2px 0 0; color:var(--muted); font-size:.92rem; }
 .desc { margin:6px 0 0; font-size:.94rem; }

@@ -10,11 +10,20 @@ from stemed_library import build, fetch
 API = json.loads((Path(__file__).resolve().parent / "fixtures" / "api.json").read_text())
 
 
+OLD = {"hits": {"hits": [dict(API["page2"]["hits"]["hits"][0], id="old01", created="2024-05-01T10:00:00+00:00",
+                               links={"self_html": "https://works.hcommons.org/records/old01"},
+                               parent={"communities": {"entries": [{"slug": "stemedplus-data"}]}})]}, "links": {}}
+
+
 def fake_get(url):
     if url.endswith("/communities/stemedplus"):
         return API["library"]
     if "/subcommunities" in url:
         return API["subcommunities"]
+    if "/communities/s3/records" in url:  # STEMEdplus Data: one old work only it lists, and one also in the Library
+        return {"hits": {"hits": [OLD["hits"]["hits"][0], API["page1"]["hits"]["hits"][1]]}, "links": {}}
+    if "/communities/lib-id/records" not in url:
+        return {"hits": {"hits": []}, "links": {}}
     return API["page2"] if "page=2" in url else API["page1"]
 
 
@@ -23,7 +32,13 @@ DATA = fetch.fetch(fake_get)
 
 class Fetch(unittest.TestCase):
     def test_works_from_every_page(self):
-        self.assertEqual([w["id"] for w in DATA["works"]], ["aaaa1", "aaaa2", "aaaa3"])
+        self.assertEqual([w["id"] for w in DATA["works"]], ["aaaa1", "aaaa2", "aaaa3", "old01"])
+
+    def test_works_only_a_subcollection_lists_are_found_once(self):
+        old = [w for w in DATA["works"] if w["id"] == "old01"]
+        self.assertEqual(len(old), 1)
+        self.assertEqual(old[0]["collections"], ["stemedplus-data"])
+        self.assertEqual([w["id"] for w in DATA["works"]].count("aaaa2"), 1)
 
     def test_a_work(self):
         w = DATA["works"][0]
@@ -38,7 +53,7 @@ class Fetch(unittest.TestCase):
     def test_subcollections_counted_and_sorted(self):
         cols = DATA["collections"]
         self.assertEqual([c["slug"] for c in cols], ["cisgsnewsletters", "humetainstrumentlibrary", "stemedplus-data"])
-        self.assertEqual([c["count"] for c in cols], [0, 2, 1])
+        self.assertEqual([c["count"] for c in cols], [0, 2, 2])
         self.assertEqual(cols[1]["description"], "Instruments described with HuMeta.")
         self.assertFalse(cols[0]["open"])
 
@@ -56,9 +71,10 @@ class Build(unittest.TestCase):
         cls.index = (cls.out / "index.html").read_text()
 
     def test_every_work_is_in_the_page_for_search_engines(self):
-        self.assertEqual(self.index.count('<article class="work"'), 3)
-        self.assertIn('<a href="https://works.hcommons.org/records/aaaa1">Measuring love for ice cream</a>', self.index)
-        self.assertIn("Search all 3 works", self.index)
+        self.assertEqual(self.index.count('<article class="work"'), 4)
+        self.assertIn('<a href="https://works.hcommons.org/records/aaaa1" target="_blank" rel="noopener">Measuring love for ice cream',
+                      self.index)
+        self.assertIn("Search all 4 works", self.index)
 
     def test_cards_carry_what_the_script_filters_on(self):
         m = re.search(r'<article class="work"([^>]*)><h3><a href="https://works.hcommons.org/records/aaaa2"', self.index)
@@ -88,7 +104,8 @@ class Build(unittest.TestCase):
     def test_feed_newest_first(self):
         feed = (self.out / "feed.xml").read_text()
         titles = re.findall(r"<item><title>([^<]+)</title>", feed)
-        self.assertEqual(titles, ["Measuring love for ice cream", "Love for Ice Cream Inventory", "Teaching with sundaes"])
+        self.assertEqual(titles, ["Measuring love for ice cream", "Love for Ice Cream Inventory", "Teaching with sundaes",
+                                  "Teaching with sundaes"])
         self.assertIn("<pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>", feed)
 
     def test_page_never_sends_people_to_works_except_for_a_work(self):
