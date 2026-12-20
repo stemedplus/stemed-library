@@ -1,0 +1,247 @@
+{
+ "library": {
+  "id": "lib-id",
+  "slug": "stemedplus",
+  "metadata": {
+   "title": "STEMEd+ Commons Library"
+  }
+ },
+ "subcommunities": {
+  "hits": {
+   "hits": [
+    {
+     "id": "s2",
+     "slug": "humetainstrumentlibrary",
+     "metadata": {
+      "title": "HuMeta Instrument Library",
+      "description": "<p>Instruments described with <b>HuMeta</b>.</p>",
+      "website": "https://stemedplus.github.io/humeta-library/"
+     },
+     "access": {
+      "record_submission_policy": "open"
+     }
+    },
+    {
+     "id": "s1",
+     "slug": "cisgsnewsletters",
+     "metadata": {
+      "title": "CISGS Newsletters"
+     },
+     "access": {
+      "record_submission_policy": "closed"
+     }
+    },
+    {
+     "id": "s3",
+     "slug": "stemedplus-data",
+     "metadata": {
+      "title": "STEMEdplus Data"
+     },
+     "access": {
+      "record_submission_policy": "open"
+     }
+    }
+   ]
+  }
+ },
+ "page1": {
+  "hits": {
+   "hits": [
+    {
+     "id": "aaaa1",
+     "created": "2026-12-18T10:00:00+00:00",
+     "links": {
+      "self_html": "https://works.hcommons.org/records/aaaa1"
+     },
+     "metadata": {
+      "title": "Measuring love for ice cream",
+      "publication_date": "2025-03-10",
+      "resource_type": {
+       "id": "textDocument-journalArticle",
+       "title": {
+        "en": "Journal article"
+       }
+      },
+      "creators": [
+       {
+        "person_or_org": {
+         "type": "personal",
+         "given_name": "Ana",
+         "family_name": "Ruiz"
+        }
+       },
+       {
+        "person_or_org": {
+         "type": "personal",
+         "name": "Kowalski, Ben"
+        }
+       }
+      ],
+      "description": "<p>We measured love for ice cream &amp; found it rose with temperature.</p>",
+      "subjects": [
+       {
+        "subject": "Frozen desserts"
+       }
+      ]
+     },
+     "custom_fields": {
+      "kcr:user_defined_tags": [],
+      "journal:journal": {
+       "title": "Journal of Frozen Desserts Education"
+      }
+     },
+     "files": {
+      "enabled": false
+     },
+     "access": {
+      "files": "public"
+     },
+     "pids": {
+      "doi": {
+       "identifier": "10.17613/aaaa1"
+      }
+     },
+     "parent": {
+      "communities": {
+       "entries": [
+        {
+         "slug": "stemedplus"
+        },
+        {
+         "slug": "humetainstrumentlibrary"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "aaaa2",
+     "created": "2026-11-02T10:00:00+00:00",
+     "links": {
+      "self_html": "https://works.hcommons.org/records/aaaa2"
+     },
+     "metadata": {
+      "title": "Love for Ice Cream Inventory",
+      "publication_date": "2024",
+      "resource_type": {
+       "id": "other",
+       "title": {
+        "en": "Other"
+       }
+      },
+      "creators": [
+       {
+        "person_or_org": {
+         "type": "organizational",
+         "name": "Ice Cream Research Group"
+        }
+       }
+      ],
+      "description": "",
+      "subjects": [
+       {
+        "subject": "Frozen desserts"
+       }
+      ]
+     },
+     "custom_fields": {
+      "kcr:user_defined_tags": [
+       "instrument"
+      ]
+     },
+     "files": {
+      "enabled": true
+     },
+     "access": {
+      "files": "public"
+     },
+     "pids": {
+      "doi": {
+       "identifier": "10.17613/aaaa2"
+      }
+     },
+     "parent": {
+      "communities": {
+       "entries": [
+        {
+         "slug": "stemedplus"
+        },
+        {
+         "slug": "humetainstrumentlibrary"
+        },
+        {
+         "slug": "stemedplus-data"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "links": {
+   "next": "https://works.hcommons.org/api/communities/lib-id/records?size=100&sort=newest&page=2"
+  }
+ },
+ "page2": {
+  "hits": {
+   "hits": [
+    {
+     "id": "aaaa3",
+     "created": "2025-01-15T10:00:00+00:00",
+     "links": {
+      "self_html": "https://works.hcommons.org/records/aaaa3"
+     },
+     "metadata": {
+      "title": "Teaching with sundaes",
+      "publication_date": "2019-06",
+      "resource_type": {
+       "id": "instructionalResource-lessonPlan",
+       "title": {
+        "en": "Lesson plan"
+       }
+      },
+      "creators": [
+       {
+        "person_or_org": {
+         "type": "personal",
+         "given_name": "Cy",
+         "family_name": "Dee"
+        }
+       }
+      ],
+      "description": "",
+      "subjects": [
+       {
+        "subject": "Frozen desserts"
+       }
+      ]
+     },
+     "custom_fields": {
+      "kcr:user_defined_tags": []
+     },
+     "files": {
+      "enabled": true
+     },
+     "access": {
+      "files": "public"
+     },
+     "pids": {
+      "doi": {
+       "identifier": "10.17613/aaaa3"
+      }
+     },
+     "parent": {
+      "communities": {
+       "entries": [
+        {
+         "slug": "stemedplus"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "links": {}
+ }
+}

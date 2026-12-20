@@ -1,0 +1,61 @@
+name: Publish the Library
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "43 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Last good copy of the Library
+        uses: actions/cache/restore@v4
+        with:
+          path: data/library.json
+          key: library-data-${{ github.run_id }}
+          restore-keys: library-data-
+      - name: Read the STEMEd+ Library's works
+        run: python -m stemed_library.fetch data/library.json
+      - name: Stop if there's no copy at all
+        run: test -s data/library.json
+      - name: Keep this copy as the last good one
+        uses: actions/cache/save@v4
+        with:
+          path: data/library.json
+          key: library-data-${{ github.run_id }}
+      - name: Refresh the shared STEMEd+ look
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/stemedplus/stemedplus-theme.git "$RUNNER_TEMP/stemedplus-theme"
+          python "$RUNNER_TEMP/stemedplus-theme/apply.py" .
+      - name: Build the site
+        run: python -m stemed_library.build data/library.json _site
+      - name: Write the sitemap for search engines
+        run: |
+          if [ -f "$RUNNER_TEMP/stemedplus-theme/sitemap.py" ]; then
+            python "$RUNNER_TEMP/stemedplus-theme/sitemap.py" _site https://stemedplus.github.io/stemed-library/
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

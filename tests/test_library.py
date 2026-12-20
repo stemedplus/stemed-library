@@ -1,0 +1,100 @@
+import datetime as dt
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from stemed_library import build, fetch
+
+API = json.loads((Path(__file__).resolve().parent / "fixtures" / "api.json").read_text())
+
+
+def fake_get(url):
+    if url.endswith("/communities/stemedplus"):
+        return API["library"]
+    if "/subcommunities" in url:
+        return API["subcommunities"]
+    return API["page2"] if "page=2" in url else API["page1"]
+
+
+DATA = fetch.fetch(fake_get)
+
+
+class Fetch(unittest.TestCase):
+    def test_works_from_every_page(self):
+        self.assertEqual([w["id"] for w in DATA["works"]], ["aaaa1", "aaaa2", "aaaa3"])
+
+    def test_a_work(self):
+        w = DATA["works"][0]
+        self.assertEqual(w["url"], "https://works.hcommons.org/records/aaaa1")
+        self.assertEqual(w["creators"], ["Ana Ruiz", "Ben Kowalski"])  # "Family, Given" turned round
+        self.assertEqual((w["kind"], w["type"], w["year"], w["added"]), ("Text", "Journal article", "2025", "2026-12-18"))
+        self.assertEqual(w["description"], "We measured love for ice cream & found it rose with temperature.")
+        self.assertEqual(w["journal"], "Journal of Frozen Desserts Education")
+        self.assertFalse(w["file"])
+        self.assertEqual(w["collections"], ["humetainstrumentlibrary"])  # the Library itself isn't listed
+
+    def test_subcollections_counted_and_sorted(self):
+        cols = DATA["collections"]
+        self.assertEqual([c["slug"] for c in cols], ["cisgsnewsletters", "humetainstrumentlibrary", "stemedplus-data"])
+        self.assertEqual([c["count"] for c in cols], [0, 2, 1])
+        self.assertEqual(cols[1]["description"], "Instruments described with HuMeta.")
+        self.assertFalse(cols[0]["open"])
+
+    def test_no_works_is_a_failure_so_the_last_copy_is_kept(self):
+        empty = lambda url: {"hits": {"hits": []}, "links": {}} if "records" in url else fake_get(url)
+        with self.assertRaises(ValueError):
+            fetch.fetch(empty)
+
+
+class Build(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(tempfile.mkdtemp()) / "site"
+        build.build(DATA, cls.out)
+        cls.index = (cls.out / "index.html").read_text()
+
+    def test_every_work_is_in_the_page_for_search_engines(self):
+        self.assertEqual(self.index.count('<article class="work"'), 3)
+        self.assertIn('<a href="https://works.hcommons.org/records/aaaa1">Measuring love for ice cream</a>', self.index)
+        self.assertIn("Search all 3 works", self.index)
+
+    def test_cards_carry_what_the_script_filters_on(self):
+        m = re.search(r'<article class="work"([^>]*)><h3><a href="https://works.hcommons.org/records/aaaa2"', self.index)
+        attrs = m.group(1)
+        self.assertIn('data-cols="humetainstrumentlibrary stemedplus-data"', attrs)
+        self.assertIn('data-file="1"', attrs)
+        self.assertIn('data-kind="Other"', attrs)
+        self.assertIn("instrument", attrs)
+
+    def test_filters_list_what_exists(self):
+        self.assertIn('<option value="Teaching material">Teaching material</option>', self.index)
+        self.assertIn('<option value="2025">2025 or later</option>', self.index)
+        self.assertIn('<option value="stemedplus-data">STEMEdplus Data</option>', self.index)
+
+    def test_collection_pages(self):
+        page = (self.out / "c" / "humetainstrumentlibrary" / "index.html").read_text()
+        self.assertIn("<h1>HuMeta Instrument Library</h1>", page)
+        self.assertIn("2 works", page)
+        self.assertIn('href="https://stemedplus.github.io/stemed-deposit/?collection=humetainstrumentlibrary">Add your work to this collection',
+                      page)
+        self.assertIn('href="../../c/stemedplus-data/"', page)  # chips link to other collection pages
+        closed = (self.out / "c" / "cisgsnewsletters" / "index.html").read_text()
+        self.assertIn("isn't taking new deposits", closed)
+        self.assertIn("No works yet", closed)
+        self.assertFalse((self.out / "collection.html").exists())
+
+    def test_feed_newest_first(self):
+        feed = (self.out / "feed.xml").read_text()
+        titles = re.findall(r"<item><title>([^<]+)</title>", feed)
+        self.assertEqual(titles, ["Measuring love for ice cream", "Love for Ice Cream Inventory", "Teaching with sundaes"])
+        self.assertIn("<pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>", feed)
+
+    def test_page_never_sends_people_to_works_except_for_a_work(self):
+        visible = re.sub(r"<[^>]+>", " ", re.sub(r'<footer class="sp-footer">.*?</footer>', "", self.index, flags=re.S))
+        self.assertNotIn("Knowledge Commons Works", visible)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,8 @@
+{
+  "asset_dirs": ["site"],
+  "bars": [
+    {"file": "site/index.html", "current": "https://stemedplus.github.io/stemed-library/"},
+    {"file": "site/collection.html", "current": "https://stemedplus.github.io/stemed-library/",
+     "logo": "../../stemedplus-commons-logo-white.png", "share": false}
+  ]
+}
