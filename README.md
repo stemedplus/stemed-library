@@ -3,7 +3,7 @@
 A STEMEd+ page for searching and browsing the [STEMEd+ Library](https://stemedplus.github.io/stemed-library/): the
 works STEMEd+ members share on Knowledge Commons Works, and its subcollections. People search and browse here, in
 STEMEd+ Commons' own look; they go to Knowledge Commons Works only to open a work. New works come in through the
-[deposit form](https://stemedplus.github.io/stemed-deposit/).
+[deposit form](https://stemedplus.org/deposit/).
 
 ## What's on the site
 

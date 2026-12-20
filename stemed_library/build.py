@@ -20,7 +20,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 URL = "https://stemedplus.github.io/stemed-library/"
-DEPOSIT = "https://stemedplus.github.io/stemed-deposit/"
+DEPOSIT = "https://stemedplus.org/deposit/"
 FEED_SIZE = 50
 
 
@@ -46,7 +46,7 @@ def card(w: dict, titles: dict, base: str) -> str:
             f'data-cols="{e(" ".join(w["collections"]))}" data-file="{1 if w["file"] else 0}" '
             f'data-added="{e(w["added"])}" data-date="{e(w["date"])}" data-title="{e(w["title"].lower())}" '
             f'data-text="{e(words)}">'
-            f'<h3><a href="{e(w["url"])}" target="_blank" rel="noopener">{e(w["title"])}'
+            f'<h3><a href="{e(w["url"])}" target="_blank" rel="noopener" data-goatcounter-click="library-open-work">{e(w["title"])}'
             f'<span class="ext" aria-label="(opens in a new tab)"> ↗</span></a></h3>'
             f'<p class="by">{e(authors(w["creators"]))}</p>'
             f'<p class="meta">{e(meta)} {access}</p>'
@@ -82,7 +82,8 @@ def showcase_card(c: dict, data: dict, base: str) -> str:
     desc = c.get("description", "")
     newest = (f'<p class="newest">Newest: <a href="{e(works[0]["url"])}" target="_blank" rel="noopener">'
               f'{e(works[0]["title"])}</a></p>') if works else ""
-    add = (f'<a class="btn small" href="{DEPOSIT}?collection={quote(c["slug"])}">Add your work</a>'
+    add = (f'<a class="btn small" href="{DEPOSIT}?collection={quote(c["slug"])}" '
+           f'data-goatcounter-click="library-featured-add-{e(c["slug"])}">Add your work</a>'
            if c.get("open", True) else "")
     return (f'<article class="show"><div class="pic">{pic}</div><div class="body">'
             f'<h3><a href="{base}c/{e(c["slug"])}/">{e(c["title"])}</a></h3>'
@@ -111,7 +112,8 @@ def index_page(template: str, data: dict) -> str:
 def collection_page(template: str, c: dict, data: dict) -> str:
     titles = {x["slug"]: x["title"] for x in data["collections"]}
     works = [w for w in data["works"] if c["slug"] in w["collections"]]
-    add = (f'<a class="btn" href="{DEPOSIT}?collection={quote(c["slug"])}">Add your work to this collection</a>'
+    add = (f'<a class="btn" href="{DEPOSIT}?collection={quote(c["slug"])}" '
+           f'data-goatcounter-click="collection-add-{e(c["slug"])}">Add your work to this collection</a>'
            if c.get("open", True) else '<span class="hint">This collection isn\'t taking new deposits.</span>')
     site = (f'<a class="btn line" href="{e(c["website"])}">Visit its website</a>'
             if c.get("website") and "stemed-library/c/" not in c["website"] else "")

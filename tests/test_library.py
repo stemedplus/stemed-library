@@ -72,8 +72,8 @@ class Build(unittest.TestCase):
 
     def test_every_work_is_in_the_page_for_search_engines(self):
         self.assertEqual(self.index.count('<article class="work"'), 4)
-        self.assertIn('<a href="https://works.hcommons.org/records/aaaa1" target="_blank" rel="noopener">Measuring love for ice cream',
-                      self.index)
+        self.assertIn('<a href="https://works.hcommons.org/records/aaaa1" target="_blank" rel="noopener" '
+                      'data-goatcounter-click="library-open-work">Measuring love for ice cream', self.index)
         self.assertIn("Search all 4 works", self.index)
 
     def test_cards_carry_what_the_script_filters_on(self):
@@ -93,8 +93,8 @@ class Build(unittest.TestCase):
         page = (self.out / "c" / "humetainstrumentlibrary" / "index.html").read_text()
         self.assertIn("<h1>HuMeta Instrument Library</h1>", page)
         self.assertIn("2 works", page)
-        self.assertIn('href="https://stemedplus.github.io/stemed-deposit/?collection=humetainstrumentlibrary">Add your work to this collection',
-                      page)
+        self.assertIn('href="https://stemedplus.org/deposit/?collection=humetainstrumentlibrary" '
+                      'data-goatcounter-click="collection-add-humetainstrumentlibrary">Add your work to this collection', page)
         self.assertIn('href="../../c/stemedplus-data/"', page)  # chips link to other collection pages
         closed = (self.out / "c" / "cisgsnewsletters" / "index.html").read_text()
         self.assertIn("isn't taking new deposits", closed)
@@ -127,7 +127,7 @@ class Showcase(unittest.TestCase):
         self.assertIn('<h3><a href="c/humetainstrumentlibrary/">HuMeta Instrument Library</a></h3>', html)
         self.assertIn("2 works", html)
         self.assertIn('Newest: <a href="https://works.hcommons.org/records/aaaa1"', html)
-        self.assertIn("stemed-deposit/?collection=humetainstrumentlibrary", html)
+        self.assertIn("https://stemedplus.org/deposit/?collection=humetainstrumentlibrary", html)
         plain = build.showcase_card(dict(c, logo=""), DATA, "")
         self.assertIn('<span class="mono" aria-hidden="true">HI</span>', plain)
 
