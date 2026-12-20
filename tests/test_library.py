@@ -113,5 +113,46 @@ class Build(unittest.TestCase):
         self.assertNotIn("Knowledge Commons Works", visible)
 
 
+class Showcase(unittest.TestCase):
+    def test_most_works_first_unless_named(self):
+        self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": [], "how_many": 6})],
+                         ["humetainstrumentlibrary", "stemedplus-data"])  # empty CISGS left out
+        self.assertEqual([c["slug"] for c in build.featured(DATA, {"featured": ["stemedplus-data", "nope"]})],
+                         ["stemedplus-data"])
+
+    def test_card(self):
+        c = dict(next(x for x in DATA["collections"] if x["slug"] == "humetainstrumentlibrary"), logo="humetainstrumentlibrary.png")
+        html = build.showcase_card(c, DATA, "")
+        self.assertIn('<img src="logos/humetainstrumentlibrary.png"', html)
+        self.assertIn('<h3><a href="c/humetainstrumentlibrary/">HuMeta Instrument Library</a></h3>', html)
+        self.assertIn("2 works", html)
+        self.assertIn('Newest: <a href="https://works.hcommons.org/records/aaaa1"', html)
+        self.assertIn("stemed-deposit/?collection=humetainstrumentlibrary", html)
+        plain = build.showcase_card(dict(c, logo=""), DATA, "")
+        self.assertIn('<span class="mono" aria-hidden="true">HI</span>', plain)
+
+    def test_logos_saved_when_there_is_one(self):
+        data = json.loads(json.dumps(DATA))
+        data["collections"][1]["logo_url"] = "https://works.hcommons.org/api/communities/s2/logo"
+        data["collections"][2]["logo_url"] = "https://works.hcommons.org/api/communities/s3/logo"
+
+        def get_bytes(url):
+            if "s3" in url:
+                raise OSError("404")
+            return "image/png", b"PNG"
+        with tempfile.TemporaryDirectory() as d:
+            fetch.logos(data, Path(d), get_bytes)
+            self.assertEqual((Path(d) / "humetainstrumentlibrary.png").read_bytes(), b"PNG")
+            self.assertEqual(data["collections"][1]["logo"], "humetainstrumentlibrary.png")
+            self.assertNotIn("logo", data["collections"][2])
+
+    def test_index_shows_the_cards(self):
+        with tempfile.TemporaryDirectory() as d:
+            build.build(DATA, Path(d) / "s")
+            page = (Path(d) / "s" / "index.html").read_text()
+        self.assertIn("Featured collections", page)
+        self.assertEqual(page.count('<article class="show">'), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
