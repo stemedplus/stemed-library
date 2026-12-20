@@ -12,6 +12,10 @@ STEMEd+ Commons' own look; they go to Knowledge Commons Works only to open a wor
   download, and "New this month"; sort by newest added, newest published or title. Filters are kept in the address,
   so a search can be shared (for example `?col=humetainstrumentlibrary&kind=Data%20set`). The cards are written into
   the page itself, so search engines and visitors without JavaScript see every work.
+* **Featured collections**: cards at the top of the search page for some subcollections (logo, or initials when a
+  collection has none; description; number of works; the newest work; Browse and Add your work). Which ones, and in
+  what order, is set in `stemed_library/featured.json`; with an empty list, the six with the most works are shown.
+  Logos are each collection's own logo on Knowledge Commons Works (set in the collection's settings there).
 * **A page for each subcollection** (`c/<slug>/`): its description, its works, and **Add your work to this
   collection**, which opens the deposit form already set to it.
 * **New works feed** (`feed.xml`): the 50 newest works, for the Digest and feed readers.

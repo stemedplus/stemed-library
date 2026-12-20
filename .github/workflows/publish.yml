@@ -23,7 +23,7 @@ jobs:
       - name: Last good copy of the Library
         uses: actions/cache/restore@v4
         with:
-          path: data/library.json
+          path: data
           key: library-data-${{ github.run_id }}
           restore-keys: library-data-
       - name: Read the STEMEd+ Library's works
@@ -33,7 +33,7 @@ jobs:
       - name: Keep this copy as the last good one
         uses: actions/cache/save@v4
         with:
-          path: data/library.json
+          path: data
           key: library-data-${{ github.run_id }}
       - name: Refresh the shared STEMEd+ look
         continue-on-error: true

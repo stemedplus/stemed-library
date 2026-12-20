@@ -55,6 +55,42 @@ def card(w: dict, titles: dict, base: str) -> str:
             + "</article>")
 
 
+FEATURED = Path(__file__).resolve().parent / "featured.json"
+
+
+def featured(data: dict, config: dict | None = None) -> list[dict]:
+    """The subcollections to show as cards: the ones named in featured.json, in order, else those with the most works."""
+    config = config if config is not None else json.loads(FEATURED.read_text())
+    by_slug = {c["slug"]: c for c in data["collections"]}
+    named = [by_slug[s] for s in config.get("featured") or [] if s in by_slug]
+    if named:
+        return named
+    ranked = sorted((c for c in data["collections"] if c.get("count")), key=lambda c: (-c["count"], c["title"].lower()))
+    return ranked[: int(config.get("how_many") or 6)]
+
+
+def initials(title: str) -> str:
+    words = [w for w in title.replace("+", " ").split() if w[:1].isalpha() and w.lower() not in {"of", "the", "and", "in", "for", "from"}]
+    return "".join(w[0] for w in words[:2]).upper() or "S+"
+
+
+def showcase_card(c: dict, data: dict, base: str) -> str:
+    """A subcollection as a card: logo (or initials), name, description, how many works, the newest, and two buttons."""
+    works = sorted((w for w in data["works"] if c["slug"] in w["collections"]), key=lambda w: w["added"], reverse=True)
+    pic = (f'<img src="{base}logos/{e(c["logo"])}" alt="" loading="lazy">' if c.get("logo")
+           else f'<span class="mono" aria-hidden="true">{e(initials(c["title"]))}</span>')
+    desc = c.get("description", "")
+    newest = (f'<p class="newest">Newest: <a href="{e(works[0]["url"])}" target="_blank" rel="noopener">'
+              f'{e(works[0]["title"])}</a></p>') if works else ""
+    add = (f'<a class="btn small" href="{DEPOSIT}?collection={quote(c["slug"])}">Add your work</a>'
+           if c.get("open", True) else "")
+    return (f'<article class="show"><div class="pic">{pic}</div><div class="body">'
+            f'<h3><a href="{base}c/{e(c["slug"])}/">{e(c["title"])}</a></h3>'
+            f'<p class="n">{len(works)} work{"" if len(works) == 1 else "s"}</p>'
+            + (f'<p class="d">{e(desc)}</p>' if desc else "") + newest
+            + f'<p class="acts"><a class="btn line small" href="{base}c/{e(c["slug"])}/">Browse</a>{add}</p></div></article>')
+
+
 def index_page(template: str, data: dict) -> str:
     cols, works = data["collections"], data["works"]
     titles = {c["slug"]: c["title"] for c in cols}
@@ -65,7 +101,8 @@ def index_page(template: str, data: dict) -> str:
     kind_opts = "".join(f'<option value="{e(k)}">{e(k)}</option>' for k in kinds)
     years = sorted({w["year"] for w in works if w["year"]}, reverse=True)
     year_opts = "".join(f'<option value="{e(y)}">{e(y)} or later</option>' for y in years)
-    return (template.replace("<!--COUNT-->", str(len(works)))
+    show = "".join(showcase_card(c, data, "") for c in featured(data))
+    return (template.replace("<!--COUNT-->", str(len(works))).replace("<!--SHOWCASE-->", show)
             .replace("<!--TILES-->", tiles).replace("<!--COLLECTION_OPTIONS-->", col_opts)
             .replace("<!--KIND_OPTIONS-->", kind_opts).replace("<!--YEAR_OPTIONS-->", year_opts)
             .replace("<!--WORKS-->", "".join(card(w, titles, "") for w in works)))
@@ -76,10 +113,12 @@ def collection_page(template: str, c: dict, data: dict) -> str:
     works = [w for w in data["works"] if c["slug"] in w["collections"]]
     add = (f'<a class="btn" href="{DEPOSIT}?collection={quote(c["slug"])}">Add your work to this collection</a>'
            if c.get("open", True) else '<span class="hint">This collection isn\'t taking new deposits.</span>')
-    site = f'<a class="btn line" href="{e(c["website"])}">Visit its website</a>' if c.get("website") else ""
+    site = (f'<a class="btn line" href="{e(c["website"])}">Visit its website</a>'
+            if c.get("website") and "stemed-library/c/" not in c["website"] else "")
+    logo = f'<img class="logo" src="../../logos/{e(c["logo"])}" alt="">' if c.get("logo") else ""
     listing = "".join(card(w, titles, "../../") for w in works) or \
         '<p class="empty">No works yet. Be the first to add one.</p>'
-    return (template.replace("<!--TITLE-->", e(c["title"])).replace("<!--DESCRIPTION-->", e(c.get("description", "")))
+    return (template.replace("<!--LOGO-->", logo).replace("<!--TITLE-->", e(c["title"])).replace("<!--DESCRIPTION-->", e(c.get("description", "")))
             .replace("<!--COUNT-->", f'{len(works)} work{"" if len(works) == 1 else "s"}')
             .replace("<!--ADD-->", add).replace("<!--SITE-->", site)
             .replace("<!--WORKS-->", listing))
@@ -102,10 +141,12 @@ def feed(data: dict, now: dt.datetime | None = None) -> str:
             + "".join(items) + "</channel></rss>\n")
 
 
-def build(data: dict, out: Path) -> None:
+def build(data: dict, out: Path, logos: Path | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(SITE, out, ignore=shutil.ignore_patterns("collection.html"))
+    if logos and logos.is_dir():
+        shutil.copytree(logos, out / "logos")
     (out / "index.html").write_text(index_page((SITE / "index.html").read_text(), data))
     template = (SITE / "collection.html").read_text()
     for c in data["collections"]:
@@ -117,4 +158,5 @@ def build(data: dict, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    build(json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2] if len(sys.argv) > 2 else "_site"))
+    src = Path(sys.argv[1])
+    build(json.loads(src.read_text()), Path(sys.argv[2] if len(sys.argv) > 2 else "_site"), src.parent / "logos")

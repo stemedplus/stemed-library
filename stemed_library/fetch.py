@@ -92,6 +92,7 @@ def subcollections(get=_get) -> tuple[str, list[dict]]:
         out.append({"id": c["id"], "slug": c.get("slug", ""), "title": md.get("title", c.get("slug", "")),
                     "description": _text(md.get("description"), 600),
                     "website": md.get("website", ""),
+                    "logo_url": (c.get("links") or {}).get("logo", ""),
                     "open": (c.get("access") or {}).get("record_submission_policy", "open") == "open"})
     out.sort(key=lambda c: c["title"].lower())
     return lib["id"], out
@@ -121,6 +122,33 @@ def fetch(get=_get) -> dict:
     return {"library": {"id": lib_id, "slug": LIBRARY}, "collections": subs, "works": works}
 
 
+LOGO_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif", "image/webp": ".webp", "image/svg+xml": ".svg"}
+
+
+def _get_bytes(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "STEMEd-library/0.1"})
+    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - KC Works' own logo links
+        return r.headers.get_content_type(), r.read(2_000_000)
+
+
+def logos(data: dict, folder: Path, get_bytes=_get_bytes) -> None:
+    """Save each subcollection's logo (if it has one) as folder/<slug>.<ext>, and note the file in data."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for c in data["collections"]:
+        c.pop("logo", None)
+        url = c.get("logo_url", "")
+        if not url.startswith("https://works.hcommons.org/"):
+            continue
+        try:
+            ctype, body = get_bytes(url)
+        except Exception:  # noqa: BLE001 - no logo, or KC Works didn't answer: the card shows the initials instead
+            continue
+        ext = LOGO_TYPES.get(ctype)
+        if ext and body:
+            (folder / (c["slug"] + ext)).write_bytes(body)
+            c["logo"] = c["slug"] + ext
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "data/library.json")
     try:
@@ -129,5 +157,6 @@ if __name__ == "__main__":
         print(f"Kept the last good copy: {e}", file=sys.stderr)
         sys.exit(0)
     out.parent.mkdir(parents=True, exist_ok=True)
+    logos(data, out.parent / "logos")
     out.write_text(json.dumps(data, ensure_ascii=False, indent=0))
     print(f"{len(data['works'])} works, {len(data['collections'])} subcollections")
