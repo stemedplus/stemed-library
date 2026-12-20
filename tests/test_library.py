@@ -127,7 +127,7 @@ class Showcase(unittest.TestCase):
         self.assertIn('<h3><a href="c/humetainstrumentlibrary/">HuMeta Instrument Library</a></h3>', html)
         self.assertIn("2 works", html)
         self.assertIn('Newest: <a href="https://works.hcommons.org/records/aaaa1"', html)
-        self.assertIn("stemed-deposit/?collection=humetainstrumentlibrary", html)
+        self.assertIn("https://stemedplus.org/deposit/?collection=humetainstrumentlibrary", html)
         plain = build.showcase_card(dict(c, logo=""), DATA, "")
         self.assertIn('<span class="mono" aria-hidden="true">HI</span>', plain)
 
