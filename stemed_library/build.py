@@ -20,7 +20,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 URL = "https://stemedplus.github.io/stemed-library/"
-DEPOSIT = "https://stemedplus.github.io/stemed-deposit/"
+DEPOSIT = "https://stemedplus.org/deposit/"
 FEED_SIZE = 50
 
 

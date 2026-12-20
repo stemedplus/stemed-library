@@ -93,7 +93,7 @@ class Build(unittest.TestCase):
         page = (self.out / "c" / "humetainstrumentlibrary" / "index.html").read_text()
         self.assertIn("<h1>HuMeta Instrument Library</h1>", page)
         self.assertIn("2 works", page)
-        self.assertIn('href="https://stemedplus.github.io/stemed-deposit/?collection=humetainstrumentlibrary">Add your work to this collection',
+        self.assertIn('href="https://stemedplus.org/deposit/?collection=humetainstrumentlibrary">Add your work to this collection',
                       page)
         self.assertIn('href="../../c/stemedplus-data/"', page)  # chips link to other collection pages
         closed = (self.out / "c" / "cisgsnewsletters" / "index.html").read_text()
