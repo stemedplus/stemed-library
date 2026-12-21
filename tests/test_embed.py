@@ -19,6 +19,11 @@ class Embed(unittest.TestCase):
         self.assertIn("type: 'stemedplus-height'", js)
         self.assertIn(".sp-embedded .sp-bar, .sp-embedded .sp-footer", js)
 
+    def test_moving_between_pages_brings_the_top_of_the_frame_into_view(self):
+        js = (SITE / "embed.js").read_text()
+        self.assertIn("document.referrer.indexOf(home) !== 0) return;", js)
+        self.assertIn("type: 'stemedplus-scroll', page: PAGE, top: 0", js)
+
 
 if __name__ == "__main__":
     unittest.main()
