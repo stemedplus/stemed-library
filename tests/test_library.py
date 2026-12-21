@@ -154,5 +154,12 @@ class Showcase(unittest.TestCase):
         self.assertEqual(page.count('<article class="show">'), 2)
 
 
+class AskForSubcollection(unittest.TestCase):
+    def test_library_page_offers_a_subcollection(self):
+        page = (Path(__file__).resolve().parent.parent / "site" / "index.html").read_text()
+        self.assertIn("Want a subcollection for your group or project?", page)
+        self.assertIn('href="https://stemedplus.org/contact-us/" data-goatcounter-click="library-ask-subcollection"', page)
+
+
 if __name__ == "__main__":
     unittest.main()
