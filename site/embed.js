@@ -38,6 +38,16 @@
     }
   });
 
+  // Opening another page of this site inside the frame (a subcollection, or back to the Library) leaves the
+  // stemedplus.org page scrolled where it was, often at its footer. When this page was reached from one of this site's
+  // own pages, bring the top of the frame into view: scrollIntoView for today's browsers, and the same
+  // "stemedplus-scroll" message (distance 0, the top of the frame) for the page around it. A first visit is left alone.
+  function toTop() {
+    if (window.parent === window || !document.referrer || document.referrer.indexOf(home) !== 0) return;
+    document.documentElement.scrollIntoView({ block: 'start' });
+    window.parent.postMessage({ type: 'stemedplus-scroll', page: PAGE, top: 0 }, '*');
+  }
+
   function fixAll(node) { Array.prototype.forEach.call((node || document).querySelectorAll('a[href]'), fix); }
 
   var last = 0;
@@ -47,6 +57,7 @@
   }
   function start() {
     fixAll();
+    toTop();
     new MutationObserver(function (m) {
       m.forEach(function (r) { Array.prototype.forEach.call(r.addedNodes, function (n) { if (n.querySelectorAll) { if (n.matches && n.matches('a[href]')) fix(n); fixAll(n); } }); });
       tell();
