@@ -23,6 +23,21 @@
     if (u.href.indexOf(home) === 0) { u.searchParams.set('embed', '1'); a.href = u.href; }
     else a.target = '_top';
   }
+  // In a frame that grows to fit, the page inside never scrolls, so a jump to a place on the page ("#collections")
+  // has to scroll the stemedplus.org page around it instead. scrollIntoView does that in today's browsers; the
+  // message lets the page around it do it too ("stemedplus-scroll", the distance from the top of the frame).
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute('href').length < 2) return;
+    var target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    if (!target) return;
+    ev.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'stemedplus-scroll', page: PAGE, top: Math.round(target.getBoundingClientRect().top + window.scrollY) }, '*');
+    }
+  });
+
   function fixAll(node) { Array.prototype.forEach.call((node || document).querySelectorAll('a[href]'), fix); }
 
   var last = 0;
