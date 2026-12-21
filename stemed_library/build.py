@@ -74,6 +74,13 @@ def initials(title: str) -> str:
     return "".join(w[0] for w in words[:2]).upper() or "S+"
 
 
+def icon(c: dict, base: str) -> str:
+    """A collection's small picture: its own logo from Knowledge Commons Works, or its initials."""
+    if c.get("logo"):
+        return f'<span class="ic"><img src="{base}logos/{e(c["logo"])}" alt="" loading="lazy"></span>'
+    return f'<span class="ic mono-s" aria-hidden="true">{e(initials(c["title"]))}</span>'
+
+
 def showcase_card(c: dict, data: dict, base: str) -> str:
     """A subcollection as a card: logo (or initials), name, description, how many works, the newest, and two buttons."""
     works = sorted((w for w in data["works"] if c["slug"] in w["collections"]), key=lambda w: w["added"], reverse=True)
@@ -95,8 +102,8 @@ def showcase_card(c: dict, data: dict, base: str) -> str:
 def index_page(template: str, data: dict) -> str:
     cols, works = data["collections"], data["works"]
     titles = {c["slug"]: c["title"] for c in cols}
-    tiles = "".join(f'<a class="tile" href="c/{e(c["slug"])}/"><strong>{e(c["title"])}</strong>'
-                    f'<span>{c["count"]} work{"" if c["count"] == 1 else "s"}</span></a>' for c in cols)
+    tiles = "".join(f'<a class="tile" href="c/{e(c["slug"])}/">{icon(c, "")}<span class="tt"><strong>{e(c["title"])}</strong>'
+                    f'<span>{c["count"]} work{"" if c["count"] == 1 else "s"}</span></span></a>' for c in cols)
     col_opts = "".join(f'<option value="{e(c["slug"])}">{e(c["title"])}</option>' for c in cols)
     kinds = sorted({w["kind"] for w in works})
     kind_opts = "".join(f'<option value="{e(k)}">{e(k)}</option>' for k in kinds)
