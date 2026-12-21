@@ -64,3 +64,4 @@ input[type=search], select { width:100%; box-sizing:border-box; margin-top:4px; 
 .show .newest a { color:var(--green); }
 .show .acts { margin:10px 0 0; display:flex; gap:8px; flex-wrap:wrap; }
 .hero .logo { width:88px; height:88px; object-fit:contain; border-radius:10px; background:#fff; border:1px solid var(--line); float:right; margin:0 0 10px 16px; }
+.ask-sub { margin:-4px 0 14px; }
