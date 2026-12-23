@@ -15,12 +15,11 @@ import shutil
 import sys
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 URL = "https://stemedplus.github.io/stemed-library/"
-DEPOSIT = "https://stemedplus.org/deposit/"
+DEPOSIT = "https://stemedplus.github.io/stemed-start-here/add-a-work/"  # the Add a Work guide (the deposit tool is offline)
 FEED_SIZE = 50
 
 
@@ -89,7 +88,7 @@ def showcase_card(c: dict, data: dict, base: str) -> str:
     desc = c.get("description", "")
     newest = (f'<p class="newest">Newest: <a href="{e(works[0]["url"])}" target="_blank" rel="noopener">'
               f'{e(works[0]["title"])}</a></p>') if works else ""
-    add = (f'<a class="btn small" href="{DEPOSIT}?collection={quote(c["slug"])}" '
+    add = (f'<a class="btn small" href="{DEPOSIT}" '
            f'data-goatcounter-click="library-featured-add-{e(c["slug"])}">Add your work</a>'
            if c.get("open", True) else "")
     return (f'<article class="show"><div class="pic">{pic}</div><div class="body">'
@@ -119,7 +118,7 @@ def index_page(template: str, data: dict) -> str:
 def collection_page(template: str, c: dict, data: dict) -> str:
     titles = {x["slug"]: x["title"] for x in data["collections"]}
     works = [w for w in data["works"] if c["slug"] in w["collections"]]
-    add = (f'<a class="btn" href="{DEPOSIT}?collection={quote(c["slug"])}" '
+    add = (f'<a class="btn" href="{DEPOSIT}" '
            f'data-goatcounter-click="collection-add-{e(c["slug"])}">Add your work to this collection</a>'
            if c.get("open", True) else '<span class="hint">This collection isn\'t taking new deposits.</span>')
     site = (f'<a class="btn line" href="{e(c["website"])}">Visit its website</a>'
