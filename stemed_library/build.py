@@ -88,7 +88,7 @@ def showcase_card(c: dict, data: dict, base: str) -> str:
     desc = c.get("description", "")
     newest = (f'<p class="newest">Newest: <a href="{e(works[0]["url"])}" target="_blank" rel="noopener">'
               f'{e(works[0]["title"])}</a></p>') if works else ""
-    add = (f'<a class="btn small" href="{DEPOSIT}" '
+    add = (f'<a class="btn small" href="{DEPOSIT}?collection={e(c["slug"])}" '
            f'data-goatcounter-click="library-featured-add-{e(c["slug"])}">Add your work</a>'
            if c.get("open", True) else "")
     return (f'<article class="show"><div class="pic">{pic}</div><div class="body">'
@@ -118,7 +118,7 @@ def index_page(template: str, data: dict) -> str:
 def collection_page(template: str, c: dict, data: dict) -> str:
     titles = {x["slug"]: x["title"] for x in data["collections"]}
     works = [w for w in data["works"] if c["slug"] in w["collections"]]
-    add = (f'<a class="btn" href="{DEPOSIT}" '
+    add = (f'<a class="btn" href="{DEPOSIT}?collection={e(c["slug"])}" '
            f'data-goatcounter-click="collection-add-{e(c["slug"])}">Add your work to this collection</a>'
            if c.get("open", True) else '<span class="hint">This collection isn\'t taking new deposits.</span>')
     site = (f'<a class="btn line" href="{e(c["website"])}">Visit its website</a>'
@@ -163,6 +163,10 @@ def build(data: dict, out: Path, logos: Path | None = None) -> None:
         (page / "index.html").write_text(collection_page(template, c, data))
     (out / "feed.xml").write_text(feed(data))
     (out / "library.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    # The subcollections taking deposits, for the Add a Work helper's "which collection?" menu.
+    (out / "collections.json").write_text(json.dumps(
+        [{"slug": c["slug"], "title": c["title"]} for c in data["collections"] if c.get("open", True) and c.get("slug")],
+        ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":

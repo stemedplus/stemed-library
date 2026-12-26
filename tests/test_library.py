@@ -93,13 +93,19 @@ class Build(unittest.TestCase):
         page = (self.out / "c" / "humetainstrumentlibrary" / "index.html").read_text()
         self.assertIn("<h1>HuMeta Instrument Library</h1>", page)
         self.assertIn("2 works", page)
-        self.assertIn('href="https://stemedplus.github.io/stemed-start-here/add-a-work/" '
+        self.assertIn('href="https://stemedplus.github.io/stemed-start-here/add-a-work/?collection=humetainstrumentlibrary" '
                       'data-goatcounter-click="collection-add-humetainstrumentlibrary">Add your work to this collection', page)
         self.assertIn('href="../../c/stemedplus-data/"', page)  # chips link to other collection pages
         closed = (self.out / "c" / "cisgsnewsletters" / "index.html").read_text()
         self.assertIn("isn't taking new deposits", closed)
         self.assertIn("No works yet", closed)
         self.assertFalse((self.out / "collection.html").exists())
+
+    def test_collections_list_for_add_a_work(self):
+        # Only subcollections taking deposits, for the Add a Work helper's menu.
+        cols = json.loads((self.out / "collections.json").read_text())
+        self.assertIn({"slug": "humetainstrumentlibrary", "title": "HuMeta Instrument Library"}, cols)
+        self.assertNotIn("cisgsnewsletters", [c["slug"] for c in cols])
 
     def test_feed_newest_first(self):
         feed = (self.out / "feed.xml").read_text()
@@ -127,7 +133,7 @@ class Showcase(unittest.TestCase):
         self.assertIn('<h3><a href="c/humetainstrumentlibrary/">HuMeta Instrument Library</a></h3>', html)
         self.assertIn("2 works", html)
         self.assertIn('Newest: <a href="https://works.hcommons.org/records/aaaa1"', html)
-        self.assertIn("https://stemedplus.github.io/stemed-start-here/add-a-work/", html)
+        self.assertIn("https://stemedplus.github.io/stemed-start-here/add-a-work/?collection=humetainstrumentlibrary", html)
         plain = build.showcase_card(dict(c, logo=""), DATA, "")
         self.assertIn('<span class="mono" aria-hidden="true">HI</span>', plain)
 
